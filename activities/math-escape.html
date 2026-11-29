@@ -34,7 +34,7 @@ main{width:min(1280px,95%);margin:clamp(16px,3vw,42px) auto 32px}
 dialog{position:fixed;inset:0;margin:auto;background:var(--panel);color:var(--text);width:min(680px,calc(100% - 24px));max-height:85dvh;overflow:auto;border:1px solid #52727b;border-radius:13px;padding:clamp(14px,3vw,26px);box-shadow:0 25px 100px #000b}dialog::backdrop{background:#02090cbb;backdrop-filter:blur(4px)}.modal-head{display:flex;justify-content:space-between;align-items:start;gap:12px}.modal-head button{flex:none}.modal-head h2{margin-bottom:12px}.question,.solution{white-space:pre-line}.interaction{padding:12px;border:1px solid var(--line);background:#0c1720;border-radius:8px;margin:12px 0}.interaction:empty{display:none}.interaction p{margin:0 0 7px}.tokens,.slots,.counters,.keypad{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.tokens button,.slots button,.keypad button{min-width:42px;min-height:42px;padding:5px}.book{border-left:4px solid var(--book,#79c8d1)}.slots button{background:#090f16;border:1px dashed #64828b}.counter{display:grid;grid-template-columns:auto 2.4rem 2rem 2.4rem;align-items:center;text-align:center;gap:4px}.counter button{padding:3px}.gem{color:var(--teal)}.keypad{display:grid;grid-template-columns:repeat(3,minmax(39px,65px))}.answer-form{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-top:10px}.answer-form label{display:grid;gap:3px}.answer-form input{width:9em}.fraction{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.2;gap:3px}.fraction>span:first-child,.fraction>label:first-child{border-bottom:1px solid currentColor;padding-bottom:4px}.fraction label{font-size:.78rem}.feedback{min-height:1.6em;margin:.55em 0 0}.okay{color:#99f2bf}.error{color:var(--red)}.shake{animation:shake .32s}@keyframes shake{25%,75%{transform:translateX(-5px);border-color:#ff6977}50%{transform:translateX(5px)}}.unlocked{animation:unlock .6s}@keyframes unlock{40%{box-shadow:0 0 38px #62ff9d;border-color:#8fffc0}}
 .hints{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hint-text{margin:7px 0;color:#f1d59f}.ball{display:inline-grid;place-items:center;border-radius:50%;width:38px;height:38px;color:#0c1920;font-size:.75rem;font-weight:800;background:var(--ball);box-shadow:inset -4px -4px 8px #0004}.dice{display:inline-block;color:#ffe8bc;font-size:2.4rem;line-height:1}.rolling .dice{animation:roll .2s infinite alternate}@keyframes roll{to{transform:rotate(24deg) translateY(-6px)}}
 .map-stage,.teacher-item{border-top:1px solid var(--line);padding:9px 0}.map-stage h3{margin:0 0 4px}.teacher-item summary{cursor:pointer}.edit-fields{display:grid;gap:6px;margin:8px 0}.edit-fields label{display:grid;gap:4px}.config label{display:block;margin:8px 0}.formula-list li{padding:5px 0}.final-vault{height:85px;position:relative;overflow:hidden;background:#1f4a41;border:3px solid #62777d;border-radius:6px;margin-bottom:12px}.final-vault::before,.final-vault::after{content:"";position:absolute;width:50%;height:100%;background:repeating-linear-gradient(135deg,#2d424f 0 18px,#354d5b 18px 21px);border:1px solid #82989d;transition:transform .66s}.final-vault::after{right:0}.final-vault.open::before{transform:translateX(-100%)}.final-vault.open::after{transform:translateX(100%)}
-.result{position:relative;max-width:880px;margin:auto;background:#101e29;border:1px solid #41605f;border-radius:14px;padding:clamp(17px,4vw,46px);overflow:hidden}.rank-entry{margin-top:18px;border:1px solid var(--line);border-radius:8px;padding:14px}.rank-entry h3{margin-bottom:7px}.rank-entry input{width:min(100%,22rem)}.rank-table{border-collapse:collapse;width:100%;margin:10px 0}.rank-table th,.rank-table td{text-align:left;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.rank-table th:last-child,.rank-table td:last-child{white-space:nowrap}.game-link{display:inline-block;color:var(--teal);padding:7px 0}.share-dialog>.actions{margin-top:12px}.result h2{font-size:clamp(2rem,6vw,4rem);color:var(--gold);margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.stats div{padding:9px 12px;background:#0b1720;border:1px solid var(--line);border-radius:6px}.stats strong{display:block;color:var(--teal);font-size:1.15rem}.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:10px}.certificate{text-align:center;background:#f6e8cc;color:#1e3434;border:7px double #8c673c;border-radius:3px;padding:20px;margin:18px 0}.certificate h3{font-size:1.55rem}.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}.confetti i{position:absolute;top:-16px;width:8px;height:12px;animation:fall 2.8s linear both}@keyframes fall{to{transform:translate(var(--drift),90vh) rotate(720deg);opacity:.2}}
+.result{position:relative;max-width:880px;margin:auto;background:#101e29;border:1px solid #41605f;border-radius:14px;padding:clamp(17px,4vw,46px);overflow:hidden}.rank-entry{margin-top:18px;border:1px solid var(--line);border-radius:8px;padding:14px}.rank-entry h3{margin-bottom:7px}.rank-entry input{width:min(100%,22rem)}.rank-table{border-collapse:collapse;width:100%;margin:10px 0}.rank-table th,.rank-table td{text-align:left;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.rank-table th:last-child,.rank-table td:last-child{white-space:nowrap}.rank-scroll{overflow-x:auto}.rank-scroll .rank-table{min-width:480px}.danger{color:var(--red);border-color:#925860}.game-link{display:inline-block;color:var(--teal);padding:7px 0}.share-dialog>.actions{margin-top:12px}.result h2{font-size:clamp(2rem,6vw,4rem);color:var(--gold);margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.stats div{padding:9px 12px;background:#0b1720;border:1px solid var(--line);border-radius:6px}.stats strong{display:block;color:var(--teal);font-size:1.15rem}.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:10px}.certificate{text-align:center;background:#f6e8cc;color:#1e3434;border:7px double #8c673c;border-radius:3px;padding:20px;margin:18px 0}.certificate h3{font-size:1.55rem}.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}.confetti i{position:absolute;top:-16px;width:8px;height:12px;animation:fall 2.8s linear both}@keyframes fall{to{transform:translate(var(--drift),90vh) rotate(720deg);opacity:.2}}
 footer{text-align:center;color:#a4b5bd;font-size:.8rem;margin:20px 0}
 @media(max-width:850px){.hero{grid-template-columns:1fr}.hero-art{min-height:310px;grid-row:1}.intro{padding-top:23px}.hud{grid-template-columns:auto 1fr}.vault-hud{grid-column:1/-1}.story{min-height:0}}
 @media(max-width:560px){.top{align-items:start;flex-direction:column;gap:8px}.hero-art{min-height:220px}.scene-head{align-items:start;flex-direction:column}.room-help{align-items:start;flex-direction:column}.prop span{display:none}.mobile-props{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.mobile-props button{font-size:.76rem}.breakdown{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
@@ -1190,7 +1190,7 @@ async function rankingRequest(operation, payload) {
     const code=typeof body?.code==='string' && /^[A-Z0-9]{5,8}$/.test(body.code)?body.code:'';
     throw Object.assign(new Error('Ranking request failed'),{status:response.status,code});
   }
-  if (operation==='list_math_escape_rankings') return response.json();
+  if (response.status!==204 && operation!=='submit_math_escape_ranking') return response.json();
 }
 function rankingError(error) {
   if (['PGRST202','42P01','42883'].includes(error.code)) {
@@ -1204,6 +1204,28 @@ function rankingError(error) {
   }
   return error.status?'랭킹 서버가 요청을 처리하지 못했습니다. (HTTP '+error.status+')':'랭킹 응답을 확인하지 못했습니다.';
 }
+const pageSize=25;
+function rankingTable(columns,rows) {
+  const table=el('table','','rank-table'), head=el('tr'), body=el('tbody');
+  for (const title of columns) {
+    const column=el('th',title);
+    column.scope='col';
+    head.append(column);
+  }
+  for (const values of rows) {
+    const row=el('tr');
+    for (const value of values) {
+      const cell=el('td');
+      cell.append(value);
+      row.append(cell);
+    }
+    body.append(row);
+  }
+  const thead=el('thead');
+  thead.append(head);
+  table.append(thead,body);
+  return table;
+}
 function openRankings() {
   openModal('탈출 랭킹','MATH ESCAPE');
   const content=el('section');
@@ -1212,7 +1234,6 @@ function openRankings() {
     content.append(el('p','랭킹 연결이 준비되면 이곳에 참가자 기록이 표시됩니다.'));
     return;
   }
-  const pageSize=25;
   async function load(offset) {
     const status=el('p','랭킹 불러오는 중…');
     status.setAttribute('role','status');
@@ -1222,24 +1243,9 @@ function openRankings() {
       if (!Array.isArray(rows)) throw new Error('Invalid rankings');
       content.replaceChildren();
       if (rows.length) {
-        const table=el('table','','rank-table');
-        const head=el('tr');
-        ['순위','이름 또는 별명','최종 기록'].forEach(title=>{
-          const column=el('th',title);
-          column.scope='col';
-          head.append(column);
-        });
-        const body=el('tbody');
-        rows.slice(0,pageSize).forEach(row=>{
-          const tr=el('tr');
-          tr.append(el('td',String(row.rank)),el('td',row.display_name),
-            el('td',timeText(row.total_seconds*1000)));
-          body.append(tr);
-        });
-        const thead=el('thead');
-        thead.append(head);
-        table.append(thead,body);
-        content.append(table);
+        content.append(rankingTable(['순위','이름 또는 별명','최종 기록'],rows.slice(0,pageSize).map(row=>[
+          String(row.rank),row.display_name,timeText(row.total_seconds*1000)
+        ])));
       } else content.append(el('p',offset?'이 페이지에 표시할 기록이 없습니다.':'아직 등록된 기록이 없습니다.'));
       const navigation=el('div','','actions');
       if (offset) navigation.append(button('이전 기록',()=>load(offset-pageSize)));
@@ -1454,6 +1460,121 @@ function teacherEdit(id) {
   item.append(heading,metadata,prompt,answer,el('h3','상세 풀이'),solution,edit);
   return item;
 }
+function openRankingManager() {
+  if (!teacherUnlocked) return;
+  openModal('랭킹 기록 관리','교사용 모드');
+  const back=button('교사용 모드로 돌아가기',()=>{
+    closeModal();
+    showTeacher();
+  });
+  if (!rankingAvailable()) {
+    wrap.append(el('p','Supabase 연결을 먼저 설정하세요.'),back);
+    return;
+  }
+  const form=el('form','','answer-form'), label=el('label','랭킹 관리 키');
+  const input=document.createElement('input');
+  input.type='password';
+  input.autocomplete='off';
+  input.required=true;
+  label.append(input);
+  const unlock=el('button','기록 불러오기','primary');
+  form.append(label,unlock);
+  const status=el('p','','feedback');
+  status.setAttribute('role','status');
+  const content=el('section');
+  modal.addEventListener('close',()=>{
+    input.value='';
+    content.replaceChildren();
+  },{once:true});
+  wrap.append(el('p','Supabase에서 발급한 관리 키를 입력하면 기록을 한 건씩 삭제할 수 있습니다.','small muted'),
+    form,status,content,back);
+  function adminError(error) {
+    if (error.code==='42501') return '랭킹 관리 키가 맞지 않거나 새 키로 교체되었습니다.';
+    if (error.code==='PGRST202') return 'Supabase SQL Editor에서 랭킹 관리 설정 SQL을 먼저 실행하세요.';
+    return rankingError(error);
+  }
+  const registeredAt=new Intl.DateTimeFormat('ko-KR',{
+    timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'medium'
+  });
+  const showStatus=(message,kind='')=>{
+    status.textContent=message;
+    status.className='feedback'+(kind?' '+kind:'');
+  };
+  const render=(rows,offset,key)=>{
+    const navigation=el('div','','actions');
+    if (offset) navigation.append(button('이전 기록',()=>load(offset-pageSize,key)));
+    if (rows.length>pageSize) navigation.append(button('다음 기록',()=>load(offset+pageSize,key)));
+    const confirmation=el('div','','clue-entry');
+    confirmation.hidden=true;
+    const table=rankingTable(['순위','이름 또는 별명','최종 기록','등록 시각 (한국)','작업'],
+      rows.slice(0,pageSize).map(row=>{
+        const time=timeText(row.total_seconds*1000);
+        const remove=button('삭제',()=>{
+          const cancel=button('취소',()=>{
+            confirmation.hidden=true;
+            confirmation.replaceChildren();
+            remove.focus();
+          });
+          const confirm=button('이 기록 삭제',async()=>{
+            if (confirm.disabled) return;
+            content.querySelectorAll('button').forEach(control=>control.disabled=true);
+            unlock.disabled=true;
+            input.disabled=true;
+            showStatus('기록을 삭제하는 중…');
+            try {
+              const deleted=await rankingRequest('delete_math_escape_ranking',{p_key:key,p_run_id:row.run_id});
+              await load(rows.length===1&&offset?offset-pageSize:offset,key,
+                deleted?'선택한 랭킹 기록을 삭제했습니다.':'이미 삭제된 기록입니다.');
+            } catch (error) {
+              showStatus(adminError(error),'error');
+              content.querySelectorAll('button').forEach(control=>control.disabled=false);
+              unlock.disabled=false;
+              input.disabled=false;
+            }
+          },'danger');
+          confirmation.replaceChildren(el('p',row.display_name+' · '+time+' 기록을 영구 삭제할까요?'),
+            cancel,confirm);
+          confirmation.hidden=false;
+          cancel.focus();
+        },'danger');
+        remove.setAttribute('aria-label',row.display_name+' '+time+' 기록 삭제');
+        return [String(row.rank),row.display_name,time,registeredAt.format(new Date(row.created_at)),remove];
+      }));
+    const scroller=el('div','','rank-scroll');
+    scroller.append(table);
+    content.replaceChildren(confirmation,
+      rows.length?scroller:el('p','표시할 랭킹 기록이 없습니다.'),navigation);
+  };
+  async function load(offset,key,message='') {
+    if (!content.isConnected || !modal.open) return;
+    unlock.disabled=true;
+    input.disabled=true;
+    content.replaceChildren();
+    showStatus('랭킹 기록을 불러오는 중…');
+    try {
+      const rows=await rankingRequest('list_math_escape_rankings_admin',{p_key:key,p_offset:offset});
+      if (!Array.isArray(rows)) throw new Error('Invalid rankings');
+      if (content.isConnected && modal.open) render(rows,offset,key);
+      showStatus(message,message?'okay':'');
+    } catch (error) {
+      showStatus((message?message+' ':'')+adminError(error),'error');
+    } finally {
+      unlock.disabled=false;
+      input.disabled=false;
+    }
+  }
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const key=input.value.trim();
+    input.value='';
+    if (!/^[0-9a-f]{32}$/.test(key)) {
+      showStatus('Supabase에서 발급한 32자리 랭킹 관리 키를 입력하세요.','error');
+      return;
+    }
+    load(0,key);
+  };
+  input.focus();
+}
 function showTeacher() {
   openModal('교사용 모드','채린쌤의 수학교실');
   const config=el('form','','config');
@@ -1486,7 +1607,7 @@ function showTeacher() {
       moveStage(index);
     }
   })));
-  wrap.append(config,el('h3','스테이지 바로 이동'),jumps,
+  wrap.append(button('랭킹 기록 관리',openRankingManager),config,el('h3','스테이지 바로 이동'),jumps,
     el('p','이동만으로 이전 미션의 점수나 암호가 지급되지 않습니다.','small muted'),
     button('게임 진행 상태 초기화',()=>confirmAction('게임 진행 상태를 초기화할까요?',resetSession)),
     button('교사용 모드 잠그기',()=>{teacherUnlocked=false;closeModal();}),
