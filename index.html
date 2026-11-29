@@ -2804,17 +2804,17 @@ const sampleContent = [
   ['correlation', '상관계수 실험실', 'lab', 'lab-5', 'stats22', 3, 'explore', '산점도의 점을 움직이며 상관관계의 방향과 강도를 살펴봐요.', '통계,상관관계', 'scatter', true],
   ['squares', '네모 세기 챌린지', 'play', 'play-4', 'other', 2, 'game', '크기가 다른 정사각형을 빠짐없이 세는 전략을 찾아봐요.', '정사각형,퍼즐', 'grid', false],
   ['blocks', '쌓기나무 탐구', 'play', 'play-5', 'geo22', 2, 'explore', '여러 방향에서 본 모양을 비교하며 입체를 상상해요.', '입체,공간 추론', 'blocks', false],
-  ['secret', '수학 비밀코드', 'play', 'play-3', 'other', 2, 'game', '숫자 사이에 숨은 규칙을 찾아 암호를 풀어요.', '규칙,암호', 'lock', false],
+  ['secret', '수학 비밀코드', 'play', 'play-3', 'other', 2, 'game', '쌓기나무, 비밀코드, 네모 세기 퀴즈에 도전해요.', '규칙,암호,쌓기나무,네모 세기', 'lock', false, 'activities/devil.html'],
   ['escape', '수학 방탈출', 'play', 'play-2', 'common1', 3, 'game', '수학 단서를 하나씩 풀어 다음 문을 열어 봐요.', '방탈출,퀴즈', 'door', false],
   ['hamming', '해밍거리 탐구', 'ai', 'ai-1', 'other', 1, 'explore', '두 코드에서 값이 서로 다른 위치가 몇 개인지 비교해요.', '해밍거리,이진수', 'binary', false],
   ['perceptron', '퍼셉트론 시뮬레이션', 'ai', 'ai-3', 'other', 1, 'explore', '가중치와 기준값을 바꿔 분류 결과를 관찰해요.', '퍼셉트론,분류', 'bot', false],
   ['convolution', '합성곱 탐구', 'ai', 'ai-5', 'common1', 4, 'explore', '작은 행렬을 이동시키며 이미지의 특징을 찾아봐요.', '합성곱,행렬', 'kernel', false],
   ['vibe-training', '바이브 코딩 교사 연수', 'teachers', 'teachers-3', 'other', 3, 'training', '수학 수업 아이디어를 웹 활동으로 만드는 흐름을 살펴봐요.', '바이브 코딩,교사 연수', 'pencil', false],
-].map(([id, title, category, subcategory, subject, unitNumber, type, description, tags, art, recommended], index) => ({
+].map(([id, title, category, subcategory, subject, unitNumber, type, description, tags, art, recommended, url = ''], index) => ({
   id, title, category, subcategory, subject, unit: subject + '-' + unitNumber, type, description,
   curriculum: subjects.find(item => item.id === subject).curriculum, tags: tags.split(','), art, recommended,
   published: true, date: new Date(Date.now() - index * 3 * 86400000).toISOString().slice(0, 10),
-  order: (index + 1) * 10, url: '', download: '', image: '',
+  order: (index + 1) * 10, url, download: '', image: '',
 }));
 
 return { curricula, types, menus, subjects, sampleContent };

@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비밀코드 수업 퀴즈</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#101822 center/cover no-repeat;color:#fff;font:clamp(13px,2.5vmin,24px)/1.4 system-ui,sans-serif}
+.shell{height:100vh;height:100dvh;max-width:1500px;margin:auto;padding:12px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+header,footer,.tools{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+header{justify-content:space-between}
+main{min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:5px;position:relative;padding:clamp(8px,2vmin,24px);border:1px solid #aa894e;border-radius:12px;background:#101822cf}
+h1,p{margin:0}
+h1{color:#ffd570;font-size:clamp(1.2rem,5vmin,3rem)}
+button{font:inherit;cursor:pointer;border:1px solid #607085;border-radius:6px;padding:.3em .65em;background:#243548;color:white}
+button:disabled{opacity:.45}
+#next,#answer,.target{background:#ffd570;color:#231b0c;font-weight:750}
+#answer{position:absolute;right:12px;bottom:12px;padding:.35em .7em;border-radius:8px}
+#scene{min-width:0;min-height:0;display:grid;place-items:center;container-type:size}
+.code{width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:1em}
+ol,ul{margin:0;padding-left:1.4em}
+li+li{margin-top:.18em}
+.cards{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:4px}
+.card{display:grid;grid-template-columns:1fr auto;padding:.25em .35em;border-radius:4px;line-height:1.1}
+.card small{grid-column:1/-1}
+.r{background:#b9363d}.b{background:#2559ac}.g{background:#1c7947}.y{background:#f3c334;color:#171817}
+.slots{display:flex;gap:.25em;margin-top:.5em}
+.slot{display:grid;place-items:center;width:1.45em;height:1.45em;border:2px solid #ffd570;border-radius:4px;color:#ffd570;font-weight:750;font-size:clamp(1.1rem,4vmin,2rem)}
+.grid-group{display:flex;align-items:center;justify-content:center;gap:clamp(6px,3cqw,30px)}
+table{border-collapse:collapse;table-layout:fixed;color:#16152a}
+td{width:var(--cell);height:var(--cell);text-align:center;background:#f4f3fc;border:2px solid #766e97;font-size:clamp(1rem,5vmin,3.25rem);padding:0}
+td.hole{background:transparent;border:0}
+.grid-group{--cell:min(calc(93cqh / var(--rows)),calc(69cqw / var(--cols)),125px)}
+.target{padding:.45em .75em;border-radius:8px;text-align:center;white-space:nowrap}
+.target strong{display:block;font-size:clamp(1.3rem,5vmin,3rem)}
+.viewer{width:100%;height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;background:radial-gradient(#304d40,#13211d);border-radius:8px;overflow:hidden}
+canvas{width:100%;height:100%;min-height:0;display:block;touch-action:none;cursor:grab}
+.tools{padding:4px;font-size:.83em}
+.rule{display:grid;gap:.55em;justify-items:center;--cell:min(12cqh,10cqw,56px)}
+#status{font-size:.75em;color:#ffd570}
+@media(max-width:650px) and (orientation:portrait){
+  .code{grid-template-columns:1fr;font-size:.87em}
+  .grid-group{flex-direction:column;--cell:min(calc(73cqh / var(--rows)),calc(94cqw / var(--cols)),125px)}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <strong>비밀코드 퀴즈</strong>
+    <span id="progress"></span>
+    <span>
+      <button id="bg" type="button">PPT 배경</button>
+      <input id="ppt" type="file" accept=".pptx,.png" hidden>
+      <button id="full" type="button">전체 화면</button>
+      <small id="status" role="status"></small>
+    </span>
+  </header>
+  <main>
+    <h1 id="heading">쌓기나무 1</h1>
+    <p id="prompt">보이지 않는 나무까지 합하면 모두 몇 개인가요?</p>
+    <div id="scene"><p>문제를 준비하는 중입니다.</p></div>
+    <p id="answer" hidden aria-live="polite"></p>
+  </main>
+  <footer>
+    <button id="prev" type="button">이전</button>
+    <button id="reveal" type="button">정답 공개</button>
+    <button id="next" type="button">다음</button>
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const models = [
+  ['012210','123321','234432','244432','144431','023321'],
+  ['0123210','1344321','2455432','2455542','1345442','0234432'],
+  ['02234310','13445431','24566532','23565442','02454553','01243432','00122320']
+].map(model => model.map(row => [...row].map(Number)));
+
+const boards = [
+  'ro bt ys rt yo bs ro yt bo rs yo bt',
+  'ro gt bs yo go rt yo bs bt yo rs go yt bt go rs',
+  'yo gs gt bt go bo gs gt bo rt yo yt rs rt ys bo yo rt rs bo'
+];
+const most = '두 번째로 작은 수의 카드에는 카드판에서 가장 많은 도형이 있습니다.';
+const second = '두 번째로 작은 수의 카드에는 카드판에서 두 번째로 많은 도형이 있습니다.';
+const gap = n => `가장 큰 수와 가장 작은 수의 차는 ${n}입니다.`;
+const even = n => `짝수가 적힌 카드는 ${n}장입니다.`;
+const codes = [
+  ['FGK',24,3,2,gap(5),'소수가 적힌 카드는 2장입니다.'],
+  ['DEFK',26,3,3,gap(7),most],
+  ['CDEK',23,2,3,even(1),second],
+  ['CGI',19,2,3,gap(6),most],
+  ['CFHK',28,2,2,even(2),second],
+  ['EGKM',36,3,3,gap(8),most],
+  ['GHKM',39,3,3,gap(6),second],
+  ['DFST',49,2,3,even(3),most],
+  ['JKLMS',65,2,3,gap(9),most]
+];
+
+const grids = [
+  ['6',11,[[2,0,4],[0,6,0],[4,0,2]]],
+  ['10',7,[[3,7,2,1],[5,0,4,6],[2,8,1,3]]],
+  ['10',2,[[2,5,1,null,null],[4,3,6,11,2],[1,6,2,0,8],[null,null,null,4,1]]],
+  ['0',56,[[0,0,null,0,0],[0,0,1,0,0],[0,0,0,0,null],[null,0,0,0,0]]],
+  ['5 이상',50,[[1,1,null,1,1,1],[1,1,1,1,0,1],[null,1,1,1,1,1],[1,1,1,0,1,1],[1,null,1,1,1,1]]],
+  ['0',40,[[2,-3,1,4,-2],[-1,4,-2,-3,2],[3,-4,2,1,-1],[-2,1,-1,2,-3],[1,2,-3,-2,4]]]
+];
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function makeList(tag, items) {
+  const list = element(tag);
+  for (const text of items) list.append(element('li', '', text));
+  return list;
+}
+
+function makeGrid(rows) {
+  const table = element('table');
+  table.setAttribute('aria-label','네모 세기 격자');
+  for (const row of rows) {
+    const tr = table.insertRow();
+    for (const value of row) {
+      const td = tr.insertCell();
+      if (value === null) td.className = 'hole';
+      else if (value !== 0) td.textContent = value;
+    }
+  }
+  return table;
+}
+
+function makeCode([key,sum,colors,shapes,clue4,clue5], index) {
+  const layout = element('div','code');
+  const left = element('div');
+  left.append(makeList('ol', [
+    `카드 ${key.length}장에 적힌 숫자의 합은 ${sum}입니다.`,
+    `사용된 카드의 색은 ${colors}종류입니다.`,
+    `사용된 카드의 도형은 ${shapes}종류입니다.`,
+    clue4, clue5
+  ]));
+  const slots = element('div','slots');
+  slots.setAttribute('aria-label',`${key.length}자리 코드`);
+  for (const letter of key) slots.append(element('span','slot'));
+  left.append(slots);
+
+  const boardIndex = Math.floor(index / 3);
+  const cards = element('div','cards');
+  cards.style.setProperty('--cols', boardIndex === 2 ? 5 : 4);
+  boards[boardIndex].split(' ').forEach(([color,shape], i) => {
+    const card = element('div', `card ${color}`);
+    card.append(
+      element('small','',String.fromCharCode(65+i)),
+      element('strong','',i+1),
+      element('b','',{o:'●',t:'▲',s:'■'}[shape])
+    );
+    cards.append(card);
+  });
+  layout.append(left,cards);
+  return layout;
+}
+
+const faces = [
+  [[1,0,0],[[1,0,0],[1,0,1],[1,1,1],[1,1,0]],14],
+  [[-1,0,0],[[0,0,1],[0,0,0],[0,1,0],[0,1,1]],14],
+  [[0,0,1],[[1,0,1],[0,0,1],[0,1,1],[1,1,1]],5],
+  [[0,0,-1],[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],5],
+  [[0,1,0],[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],24]
+];
+
+function drawBlocks(heights) {
+  const viewer = element('div','viewer');
+  const canvas = element('canvas');
+  canvas.setAttribute('aria-label','쌓기나무 입체 모형. 드래그해서 회전할 수 있습니다.');
+  const controls = element('div','tools');
+  viewer.append(canvas,controls);
+  $('scene').append(viewer);
+
+  const ctx = canvas.getContext('2d');
+  const width = heights[0].length;
+  const depth = heights.length;
+  const height = Math.max(...heights.flat());
+  const hues = height === 5 ? [45,24,10,158,197] : [45,24,10,158,177,197];
+  const surface = [];
+
+  for (const [z,row] of heights.entries()) {
+    for (const [x,n] of row.entries()) {
+      for (let y=0; y<n; y++) {
+        for (const [normal,corners,light] of faces) {
+          const [nx,ny,nz] = normal;
+          if (y+ny >= 0 && y+ny < (heights[z+nz]?.[x+nx] ?? 0)) continue;
+          surface.push({
+            normal,
+            center:[x+.5+nx/2,y+.5+ny/2,z+.5+nz/2],
+            points:corners.map(([dx,dy,dz]) => [x+dx,y+dy,z+dz]),
+            fill:`hsl(${hues[y]} 57% ${41+light}%)`
+          });
+        }
+      }
+    }
+  }
+
+  let yaw=-.62, pitch=.55, zoom=1, drag, frame, lastTime=0;
+  let spin=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function redraw() {
+    const w=canvas.width, h=canvas.height;
+    if (!w || !h || !ctx) return;
+    ctx.clearRect(0,0,w,h);
+    const s=Math.min(w,h)/(Math.hypot(width,depth,height)+.5)*zoom;
+    const cy=Math.cos(yaw), sy=Math.sin(yaw);
+    const cp=Math.cos(pitch), sp=Math.sin(pitch);
+    const distance=([x,y,z]) => -sy*cp*x+sp*y+cy*cp*z;
+
+    function project([x,y,z]) {
+      x-=width/2; y-=height/2; z-=depth/2;
+      return [w/2+s*(cy*x+sy*z), h/2+s*(sp*(-sy*x+cy*z)-cp*y)];
+    }
+
+    const visible=surface.filter(face => distance(face.normal)>1e-8);
+    visible.sort((a,b) => distance(a.center)-distance(b.center));
+    ctx.strokeStyle='#162922';
+    ctx.lineWidth=Math.max(1,s*.025);
+
+    for (const face of visible) {
+      ctx.beginPath();
+      face.points.forEach((point,i) => {
+        const [x,y]=project(point);
+        if (i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      });
+      ctx.closePath();
+      ctx.fillStyle=face.fill;
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function tool(label, action) {
+    const button=element('button','',label);
+    button.type='button';
+    button.onclick=() => { action(); redraw(); };
+    controls.append(button);
+    return button;
+  }
+
+  const spinButton=tool('자동 회전',() => {
+    setSpin(!spin);
+    if (spin && (pitch<.12 || pitch>1.45)) pitch=.55;
+  });
+
+  function setSpin(value) {
+    spin=value;
+    spinButton.setAttribute('aria-pressed',String(spin));
+  }
+
+  setSpin(spin);
+  for (const [label,y,p] of [
+    ['위',0,Math.PI/2],['앞',0,0],['오른쪽',-Math.PI/2,0],['초기 시점',-.62,.55]
+  ]) {
+    tool(label,() => { setSpin(false); yaw=y; pitch=p; zoom=1; });
+  }
+
+  const changeZoom=factor => { zoom=Math.max(.65,Math.min(2.1,zoom*factor)); };
+  tool('−',() => changeZoom(1/1.15));
+  tool('+',() => changeZoom(1.15));
+
+  canvas.onpointerdown=event => {
+    if (event.button!==0) return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+    canvas.setPointerCapture(event.pointerId);
+    setSpin(false);
+  };
+  canvas.onpointermove=event => {
+    if (event.pointerId!==drag?.id) return;
+    yaw+=(event.clientX-drag.x)*.009;
+    pitch=Math.max(0,Math.min(Math.PI/2,pitch+(drag.y-event.clientY)*.009));
+    drag.x=event.clientX; drag.y=event.clientY;
+    redraw();
+  };
+  canvas.onlostpointercapture=() => { drag=null; };
+  canvas.addEventListener('wheel',event => {
+    event.preventDefault();
+    changeZoom(Math.exp(-event.deltaY*.001));
+    redraw();
+  },{passive:false});
+
+  const observer=new ResizeObserver(() => {
+    const bounds=canvas.getBoundingClientRect();
+    const scale=window.devicePixelRatio || 1;
+    canvas.width=Math.round(bounds.width*scale);
+    canvas.height=Math.round(bounds.height*scale);
+    redraw();
+  });
+  observer.observe(canvas);
+
+  function animate(time) {
+    if (spin && lastTime) {
+      yaw+=Math.min(time-lastTime,50)*.00018;
+      redraw();
+    }
+    lastTime=time;
+    frame=requestAnimationFrame(animate);
+  }
+  frame=requestAnimationFrame(animate);
+  return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+}
+
+const slides=[];
+models.forEach((model,index) => {
+  const count=model.flat().reduce((a,b) => a+b,0);
+  slides.push({
+    title:`쌓기나무 ${index+1}`,
+    prompt:'보이지 않는 나무까지 합하면 모두 몇 개인가요?',
+    answer:`${count}개`,
+    render:() => drawBlocks(model)
+  });
+});
+
+codes.forEach((code,index) => {
+  slides.push({
+    title:`비밀코드 ${index+1}`,
+    prompt:'조건을 만족하는 코드를 알파벳 순서대로 말하세요.',
+    answer:code[0],
+    render:() => { $('scene').append(makeCode(code,index)); }
+  });
+});
+
+slides.push({
+  title:'네모 세기 규칙',
+  prompt:'예시 격자에서 합이 10인 사각형은 4개입니다.',
+  render() {
+    const rule=element('div','rule');
+    rule.append(makeList('ul',[
+      '정사각형과 직사각형을 모두 셉니다. 한 칸도 사각형입니다.',
+      '격자 안의 빈칸은 0으로 계산합니다.',
+      '격자가 없는 부분을 포함한 사각형은 세지 않습니다.',
+      '서로 겹쳐도 서로 다른 사각형은 각각 셉니다.',
+      '음수도 일반적인 덧셈으로 계산합니다.'
+    ]),makeGrid([[10,0],[0,4],[6,0]]));
+    $('scene').append(rule);
+  }
+});
+
+grids.forEach(([target,total,rows],index) => {
+  slides.push({
+    title:`네모 세기 ${index+1}`,
+    prompt:target.endsWith('이상')
+      ? '칸의 합이 타깃에 나와 있는 숫자 이상인 사각형은 몇 개인가요?'
+      : '칸의 합이 타깃에 나와 있는 숫자와 같은 사각형은 몇 개인가요?',
+    answer:`${total}개`,
+    render() {
+      const group=element('div','grid-group');
+      group.style.setProperty('--rows',rows.length);
+      group.style.setProperty('--cols',rows[0].length);
+      const badge=element('div','target','타깃');
+      badge.append(element('strong','',target));
+      group.append(makeGrid(rows),badge);
+      $('scene').append(group);
+    }
+  });
+});
+
+let current=0;
+let cleanup;
+
+function show(index) {
+  if (cleanup) cleanup();
+  current=index;
+  const slide=slides[index];
+  $('heading').textContent=slide.title;
+  $('prompt').textContent=slide.prompt;
+  const count=slides.slice(0,index+1).filter(item => item.answer).length;
+  $('progress').textContent=slide.answer ? `${count} / 18문제` : '게임 안내';
+  $('answer').hidden=true;
+  $('answer').textContent='';
+  $('reveal').hidden=!slide.answer;
+  $('reveal').textContent='정답 공개';
+  $('prev').disabled=index===0;
+  $('next').textContent=index===slides.length-1 ? '처음으로' : '다음';
+  $('scene').replaceChildren();
+  cleanup=slide.render();
+}
+
+$('prev').onclick=() => { if (current>0) show(current-1); };
+$('next').onclick=() => show((current+1)%slides.length);
+$('reveal').onclick=() => {
+  const value=slides[current].answer;
+  const showing=$('answer').hidden;
+  $('answer').hidden=!showing;
+  $('answer').textContent=showing ? `정답 ${value}` : '';
+  $('reveal').textContent=showing ? '정답 숨기기' : '정답 공개';
+  document.querySelectorAll('.slot').forEach((slot,i) => {
+    slot.textContent=showing ? value[i] : '';
+  });
+};
+$('full').onclick=async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    $('status').textContent='이 브라우저에서는 F11로 전체 화면을 켤 수 있습니다.';
+  }
+};
+
+// PPTX 안에 들어 있는 원본 금고 배경 PNG를 읽습니다.
+async function readBackground(file) {
+  if (/\.png$/i.test(file.name)) return file;
+  const buffer=await file.arrayBuffer();
+  const view=new DataView(buffer);
+  const bytes=new Uint8Array(buffer);
+  const decoder=new TextDecoder();
+  const last=bytes.length-22;
+  const first=Math.max(0,last-65535);
+  let end=last;
+
+  while (end>=first && view.getUint32(end,true)!==0x06054b50) end--;
+  if (end<first) throw new Error('원본 PPTX를 선택해 주세요.');
+
+  const count=view.getUint16(end+10,true);
+  let offset=view.getUint32(end+16,true);
+
+  for (let i=0;i<count;i++) {
+    if (view.getUint32(offset,true)!==0x02014b50) break;
+    const nameLength=view.getUint16(offset+28,true);
+    const nameStart=offset+46;
+    const name=decoder.decode(bytes.subarray(nameStart,nameStart+nameLength));
+
+    if (name==='ppt/media/image6.png') {
+      const method=view.getUint16(offset+10,true);
+      const size=view.getUint32(offset+20,true);
+      const local=view.getUint32(offset+42,true);
+      const start=local+30+view.getUint16(local+26,true)+view.getUint16(local+28,true);
+      const packed=file.slice(start,start+size);
+      if (method===0) return new Blob([packed],{type:'image/png'});
+      if (method===8) {
+        const stream=packed.stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        const image=await new Response(stream).arrayBuffer();
+        return new Blob([image],{type:'image/png'});
+      }
+      break;
+    }
+
+    offset=nameStart+nameLength+view.getUint16(offset+30,true)+view.getUint16(offset+32,true);
+  }
+
+  throw new Error('PPT에서 원본 배경을 찾지 못했습니다.');
+}
+
+let backgroundUrl;
+$('bg').onclick=() => $('ppt').click();
+$('ppt').onchange=async () => {
+  const file=$('ppt').files[0];
+  if (!file) return;
+  $('bg').disabled=true;
+  $('status').textContent='배경을 읽는 중…';
+  let url;
+
+  try {
+    url=URL.createObjectURL(await readBackground(file));
+    const image=new Image();
+    image.src=url;
+    await image.decode();
+    document.body.style.backgroundImage=`url("${url}")`;
+    if (backgroundUrl) URL.revokeObjectURL(backgroundUrl);
+    backgroundUrl=url;
+    $('status').textContent='';
+  } catch {
+    if (url) URL.revokeObjectURL(url);
+    $('status').textContent='배경을 열 수 없습니다. 원본 PPTX 또는 PNG를 선택해 주세요.';
+  } finally {
+    $('bg').disabled=false;
+    $('ppt').value='';
+  }
+};
+
+show(0);
+</script>
+</body>
+</html>
