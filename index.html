@@ -2801,6 +2801,7 @@ const subjects = [
 const sampleContent = [
   ['secret', '수학 비밀코드', 'play', 'play-3', 'other', 2, 'game', '쌓기나무, 비밀코드, 네모 세기 퀴즈에 도전해요.', '규칙,암호,쌓기나무,네모 세기', 'lock', false, 'activities/devil.html'],
   ['math-escape', 'MATH ESCAPE : 확률의 비밀 연구실', 'play', 'play-2', 'stats22', 2, 'game', '확률 문제를 풀어 연구실에 숨겨진 단서를 찾고 탈출해요.', '확률,방탈출,퀴즈', 'door', false, 'activities/math-escape.html'],
+  ['color-link', '컬러 링크', 'play', 'play-1', 'other', 2, 'game', '같은 번호를 잇고 격자의 모든 칸을 채우는 퍼즐이에요.', '격자,논리 퍼즐,컬러 링크', 'grid', false, 'activities/color-link-random-ranking.html'],
 ].map(([id, title, category, subcategory, subject, unitNumber, type, description, tags, art, recommended, url = ''], index) => ({
   id, title, category, subcategory, subject, unit: subject + '-' + unitNumber, type, description,
   curriculum: subjects.find(item => item.id === subject).curriculum, tags: tags.split(','), art, recommended,
@@ -2816,7 +2817,7 @@ const { menus, subjects, sampleContent } = sample;
 
 const demo = !Object.values(firebaseConfig).some(Boolean);
 const demoKey = 'rinmath-demo-v1';
-const defaults = { menus, subjects, content: sampleContent, mathEscapeAdded: true };
+const defaults = { menus, subjects, content: sampleContent, mathEscapeAdded: true, colorLinkAdded: true };
 let memory;
 let connection;
 
@@ -2834,6 +2835,10 @@ function localData() {
     if (!saved.mathEscapeAdded) {
       saved.content = merge(sampleContent.filter(item => item.id === 'math-escape'), saved.content);
       saved.mathEscapeAdded = true;
+    }
+    if (!saved.colorLinkAdded) {
+      saved.content = merge(sampleContent.filter(item => item.id === 'color-link'), saved.content);
+      saved.colorLinkAdded = true;
     }
     return memory = saved;
   } catch {

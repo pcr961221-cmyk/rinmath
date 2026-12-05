@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f1ff">
+<title>컬러 링크 | ∑ 채린쌤의 수학교실</title>
+<style>
+:root{font-family:system-ui,"Malgun Gothic",sans-serif;color:#29213f;background:#f5f1ff;--ink:#29213f;--purple:#6344b5;--muted:#625772}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 88% 0%,#fce8f0,transparent 48%),radial-gradient(ellipse at 0% 90%,#e4f5ee,transparent 55%)}
+main{width:min(100% - 24px,500px);margin:auto;padding:16px 0 20px}header{text-align:center;margin-bottom:12px}header p{margin:0;color:var(--purple);font-weight:750;font-size:.82rem}h1{font-size:clamp(2rem,7vw,3rem);letter-spacing:-.07em;margin:1px 0 3px}header small{color:var(--muted);font-size:.82rem}
+.card{background:#fff;border:1px solid #e9e0f5;border-radius:24px;padding:clamp(10px,3vw,18px);box-shadow:0 12px 35px #44287313}.row,.actions,.stats{display:flex;align-items:center;gap:8px}.row{justify-content:space-between}.level{font-size:1.12rem;font-weight:850}.size{font-size:.8rem;color:var(--muted);margin-left:6px}.stats{margin:9px 0}.stats span{flex:1;background:#f2edf9;border-radius:10px;padding:6px;text-align:center;font-size:.82rem;font-weight:750}
+button{font:inherit;font-size:.87rem;font-weight:750;color:var(--ink);background:#f1ebfa;border:0;border-radius:11px;padding:9px 12px;min-height:39px;cursor:pointer}button:hover{filter:brightness(.95)}button:focus-visible,canvas:focus-visible{outline:3px solid #8650db;outline-offset:3px}.primary{color:white;background:var(--purple)}.actions button{flex:1}
+canvas{display:block;width:min(100%,max(260px,calc(100dvh - 280px)));aspect-ratio:1;margin:auto;background:#f8f5fc;border-radius:13px;touch-action:none;user-select:none;cursor:crosshair}
+#message{min-height:1.45em;margin:5px 0;color:var(--purple);text-align:center;font-size:.83rem;font-weight:750}details{margin:9px 4px 0;font-size:.8rem;color:var(--muted)}summary{cursor:pointer}details p{line-height:1.55}
+dialog{border:1px solid #e9e0f5;border-radius:23px;padding:20px;width:min(450px,calc(100% - 24px));max-height:85dvh;color:var(--ink);box-shadow:0 18px 65px #24163c4a}dialog::backdrop{background:#22173570}dialog h2{margin:0;font-size:1.32rem}dialog p{color:var(--muted);font-size:.88rem}fieldset{border:0;margin:14px 0;padding:0}legend{font-size:.84rem;font-weight:750;margin-bottom:6px}.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.levels button{padding:5px;white-space:nowrap}.levels [aria-current]{box-shadow:inset 0 0 0 2px var(--purple)}.done{background:#ddf5e9;color:#145c42}
+@media(max-width:380px){main{padding-top:9px}.stats span{font-size:.76rem}.size{font-size:.73rem}}
+.rank-status{font-size:.82rem;color:var(--purple);font-weight:750}
+.timed-bar{margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:6px}
+.timed-bar .rank-status{grid-column:1/-1;text-align:center;font-size:1rem;font-variant-numeric:tabular-nums}
+#timed{min-height:43px;font-size:1rem}
+.rank-fields{display:grid;gap:9px;margin:12px 0}.rank-fields label{display:grid;gap:4px;font-size:.82rem;font-weight:750}
+.rank-fields input{font:inherit;min-height:39px;width:100%;border:1px solid #b8a6d3;border-radius:10px;padding:7px 10px}
+#rank-list{margin:10px 0;padding-left:28px;max-height:25dvh;overflow:auto}#rank-list li{padding:3px;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}button:disabled{opacity:.5;cursor:default}
+.levels button:disabled{opacity:1;background:#f4f1f7;color:#665b73}
+</style>
+</head>
+<body>
+<main>
+  <header><p>∑ 채린쌤의 수학교실</p><h1>컬러 링크</h1><small>같은 번호를 잇고 격자의 모든 칸을 채워요.</small></header>
+  <section class="card" aria-label="컬러 링크 게임">
+    <div class="row"><div><span class="level" id="level"></span><span class="size" id="size"></span></div><button id="choose">단계 선택</button></div>
+    <div class="stats"><span id="connected"></span><span id="filled"></span></div>
+    <div class="timed-bar"><span id="rank-timer" class="rank-status" role="timer">남은 시간 1:00</span><button id="timed" class="primary">게임 시작</button><button id="ranking">전체 랭킹</button><button id="practice" hidden>연습으로 돌아가기</button></div>
+    <canvas id="board" aria-label="컬러 링크 격자"></canvas>
+    <p id="message" role="status">퍼즐을 불러오는 중이에요.</p>
+    <noscript><p>이 화면에서는 JavaScript가 꺼져 있어요. 파일을 Chrome 또는 Edge에서 열어 주세요.</p></noscript>
+    <div class="actions"><button id="retry">다시 풀기</button><button class="primary" id="fresh">새 퍼즐</button></div>
+    <details><summary>게임 방법</summary><p>같은 번호의 점을 가로·세로로 이어 주세요. 선은 다른 색의 점이나 선을 지나갈 수 없어요. 그린 선을 거꾸로 따라가면 되돌릴 수 있고, 어느 쪽 점에서든 연결을 다시 그릴 수 있어요.</p></details>
+  </section>
+</main>
+<dialog id="picker" aria-labelledby="picker-title"><div class="row"><h2 id="picker-title">단계 선택</h2><form method="dialog"><button>닫기</button></form></div><p>앞 단계를 완료하면 다음 단계가 열려요.</p><div id="groups"></div></dialog>
+<dialog id="victory" aria-labelledby="victory-title"><h2 id="victory-title">성공!</h2><p id="victory-message"></p><div class="actions"><button id="again">같은 단계 새 퍼즐</button><button id="advance" class="primary"></button></div></dialog>
+<dialog id="rank-dialog" aria-labelledby="rank-title">
+  <div class="row"><h2 id="rank-title">전체 랭킹</h2><form method="dialog"><button>닫기</button></form></div>
+  <p id="rank-feedback" role="status"></p><ol id="rank-list"></ol>
+</dialog>
+<dialog id="rank-timeout" aria-labelledby="timeout-title">
+  <h2 id="timeout-title">시간 초과</h2><p id="timeout-message"></p>
+  <form id="rank-save" hidden>
+    <div class="rank-fields"><label>랭킹에 표시할 별명 <input id="nickname" minlength="2" maxlength="16" required autocomplete="off" placeholder="예시 · 수학토끼"></label></div>
+    <button id="save-rank" class="primary" type="submit">랭킹 등록</button>
+    <p id="save-feedback" role="status"></p>
+  </form>
+  <div class="actions"><button id="timeout-practice">닫기</button></div>
+</dialog>
+<script>
+(function () {
+"use strict";
+const bands = [[1,5,4,3],[6,10,5,4],[11,20,6,5],[21,30,7,6],[31,40,8,7],[41,45,9,8],[46,50,10,9]];
+const fallbackSeeds = [
+  [100001,100005,100007],
+  [200002,200003,200004],
+  [300001,300002,300004],
+  [400001,400002,400003],
+  [500001,500009,500012],
+  [600003,600004,600005],
+  [700001,700002,700003],
+  [800001,800003,800004],
+  [900003,900005,900008],
+  [1000001,1000004,1000008],
+  [1100001,1100002,1100004],
+  [1200001,1200003,1200008],
+  [1300017,1300043,1300052],
+  [1400001,1400006,1400007],
+  [1500003,1500004,1500009],
+  [1600001,1600002,1600003],
+  [1700004,1700006,1700008],
+  [1800001,1800002,1800003],
+  [1900003,1900006,1900011],
+  [2000004,2000005,2000010],
+  [2100003,2100004,2100012],
+  [2200004,2200005,2200013],
+  [2300006,2300011,2300013],
+  [2400009,2400012,2400015],
+  [2500005,2500012,2500018],
+  [2600001,2600002,2600003],
+  [2700002,2700003,2700009],
+  [2800001,2800002,2800005],
+  [2900001,2900002,2900007],
+  [3000001,3000002,3000005],
+  [3100025,3100032,3100035],
+  [3200082,3200109,3200134],
+  [3300009,3300046,3300047],
+  [3400002,3400021,3400032],
+  [3500034,3500046,3500057],
+  [3600002,3600004,3600006],
+  [3700002,3700003,3700004],
+  [3800001,3800005,3800009],
+  [3900002,3900003,3900004],
+  [4000008,4000017,4000020],
+  [4100019,4100030,4100036],
+  [4200005,4200017,4200031],
+  [4300001,4300003,4300004],
+  [4400002,4400005,4400006],
+  [4500002,4500004,4500013],
+  [4600037,4600042,4600044],
+  [4700033,4700194,4700340],
+  [4800002,4800003,4800004],
+  [4900002,4900004,4900005],
+  [5000003,5000009,5000016]
+];
+const colors = ["#b52d58","#2259b1","#087459","#974400","#7835a9","#8a6700","#007183","#a83279","#505a22"];
+const randomInt = (rng, n) => Math.floor(rng() * n);
+function seeded(seed) {
+  return () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+function neighbors(n) {
+  return Array.from({length:n*n}, (_, cell) => {
+    const r = Math.floor(cell/n), c = cell%n;
+    return [r>0 && cell-n, c>0 && cell-1, c+1<n && cell+1, r+1<n && cell+n]
+      .filter(next => next !== false);
+  });
+}
+function endpoints(paths) {
+  return paths.map(path => [path[0], path[path.length-1]]);
+}
+function signature(n, pairs) {
+  const keys = [];
+  for (let transform = 0; transform < 8; transform++) {
+    const position = cell => {
+      let row = Math.floor(cell/n), col = cell%n;
+      if (transform & 1) [row,col] = [col,row];
+      if (transform & 2) row = n-1-row;
+      if (transform & 4) col = n-1-col;
+      return row*n+col;
+    };
+    keys.push(pairs.map(pair => pair.map(position).sort((a,b)=>a-b).join(",")).sort().join(";"));
+  }
+  return keys.sort()[0];
+}
+function solved(paths, pairs, graph) {
+  if (paths.length !== pairs.length) return false;
+  const used = new Set();
+  for (let i = 0; i < paths.length; i++) {
+    const path = paths[i], [a,b] = pairs[i];
+    if (path.length < 2) return false;
+    const first = path[0], last = path[path.length-1];
+    if (!((first===a && last===b) || (first===b && last===a))) return false;
+    for (let j = 0; j < path.length; j++) {
+      const cell = path[j];
+      if (!graph[cell] || used.has(cell) || (j && !graph[path[j-1]].includes(cell))) return false;
+      used.add(cell);
+    }
+  }
+  return used.size === graph.length;
+}
+function candidate(n, count, graph, rng, progress) {
+  let walk = Array.from({length:n*n}, (_, i) => {
+    const row = Math.floor(i/n), col = i%n;
+    return row*n + (row%2 ? n-1-col : col);
+  });
+  // Reconnect a walk endpoint to a neighbor and reverse the preceding portion.
+  for (let i = 0; i < n*n*3; i++) {
+    if (rng() < .5) walk.reverse();
+    const options = graph[walk[0]];
+    const cut = walk.indexOf(options[randomInt(rng, options.length)]);
+    if (cut > 1) walk = walk.slice(0,cut).reverse().concat(walk.slice(cut));
+  }
+  const short = Math.max(0, Math.round((count-1)*.48*(1-progress)));
+  const lengths = Array.from({length:count}, (_, i) => i < short ? 2 : 3);
+  let remaining = n*n-lengths.reduce((sum,length)=>sum+length,0);
+  while (remaining-- > 0) lengths[short+randomInt(rng,count-short)]++;
+  for (let i = count-1; i > 0; i--) {
+    const j = randomInt(rng,i+1);
+    [lengths[i],lengths[j]] = [lengths[j],lengths[i]];
+  }
+  let start = 0;
+  return lengths.map(length => {
+    const path = walk.slice(start,start+length);
+    start += length;
+    return path;
+  });
+}
+function profile(pairs, graph) {
+  // Measure the visible puzzle. Other colors' endpoints are permanent obstacles.
+  const blocked = new Set(pairs.flat());
+  let direct = 0, choices = 0, minimum = 0;
+  const corridors = new Uint8Array(graph.length);
+  for (const [start,end] of pairs) {
+    function distances(origin, target) {
+      const distance = new Int16Array(graph.length).fill(-1);
+      const ways = new Uint8Array(graph.length);
+      const queue = [origin];
+      distance[origin] = 0;
+      ways[origin] = 1;
+      for (const cell of queue) {
+        for (const next of graph[cell]) {
+          if (blocked.has(next) && next !== target) continue;
+          if (distance[next] < 0) {
+            distance[next] = distance[cell]+1;
+            queue.push(next);
+          }
+          if (distance[next] === distance[cell]+1) ways[next] = Math.min(2,ways[next]+ways[cell]);
+        }
+      }
+      return {distance,ways};
+    }
+    const forward = distances(start,end);
+    const reverse = distances(end,start).distance;
+    const length = forward.distance[end];
+    if (forward.ways[end] === 1) direct++;
+    else choices++;
+    minimum += length+1;
+    for (let i = 0; i < graph.length; i++) {
+      if (!blocked.has(i) && forward.distance[i]>=0 && reverse[i]>=0 &&
+          forward.distance[i]+reverse[i]===length) corridors[i]++;
+    }
+  }
+  return {direct, choices, extra:graph.length-minimum, contested:corridors.filter(value=>value>1).length};
+}
+function settings(level) {
+  const [first,last,n,count] = bands.find(([,end])=>level<=end);
+  return {n,count,progress:(level-first)/(last-first)};
+}
+function qualifies(level, pairs, graph, {n,count,progress}) {
+  const {direct,choices,extra,contested} = profile(pairs,graph);
+  const adjacent = pairs.filter(([a,b])=>graph[a].includes(b)).length;
+  if (progress <= .25 && adjacent < Math.max(1,Math.round((count-1)*.38))) return false;
+  if (progress < .5) return direct >= Math.ceil(count/2) && extra <= n*n*.4;
+  const required = Math.max(1, Math.round((count-1)*progress*.75));
+  return adjacent <= Math.max(1,Math.floor(count*(1-progress))) && choices >= required &&
+    (extra >= 2 || contested >= 1 || level <= 5) &&
+    (n < 6 || progress < .85 || contested >= 2);
+}
+function build(level, rng) {
+  const config = settings(level);
+  const {n,count,progress} = config, graph = neighbors(n);
+  const paths = candidate(n,count,graph,rng,progress);
+  const pairs = endpoints(paths);
+  if (!solved(paths,pairs,graph) || !qualifies(level,pairs,graph,config)) return null;
+  return {n,graph,pairs,paths,key:signature(n,pairs)};
+}
+function generate(level, previous, rng = Math.random, lastShown) {
+  const isNew = board => board && board.key !== previous && board.key !== lastShown;
+  for (let attempt = 0; attempt < 36; attempt++) {
+    const board = build(level,rng);
+    if (isNew(board)) return board;
+  }
+  for (const seed of fallbackSeeds[level-1]) {
+    const board = build(level,seeded(seed));
+    if (isNew(board)) return board;
+  }
+  throw new Error("검증된 퍼즐을 불러올 수 없습니다.");
+}
+
+const $ = id => document.getElementById(id);
+const canvas = $("board"), context = canvas.getContext("2d");
+const storageKey = "chaerin-color-link-cleared";
+const rankApi = {url:"https://yzfsdvwmzajnoeetqstp.supabase.co", key:"sb_publishable_PVjBEKjbVZZVuvw9-gGwnw_tn5Oev8u"};
+const rankErrors = {
+  invalid_nickname:"별명은 한글·영문·숫자 등 2~16자로 입력해 주세요.",
+  record_not_ready:"서버에서 종료를 처리하고 있어요. 잠시 뒤 다시 저장해 주세요.",
+  slow_down:"잠시 뒤 다시 도전해 주세요.",
+  time_over:"서버에 풀이가 도착했을 때 제한 시간이 지났어요."
+};
+let rankRun = null, rankBusy = false;
+let cleared = new Set();
+try { cleared = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]")); } catch {}
+let level = 1, puzzle, paths, owners, active = null, won = false;
+const previous = new Map();
+function lastOpenLevel() {
+  let unlocked = 1;
+  while (unlocked<50 && cleared.has(unlocked)) unlocked++;
+  return unlocked;
+}
+function openLevel(next) {
+  if (next>lastOpenLevel()) return;
+  endRanking();
+  const board = generate(next,previous.get(next),Math.random,puzzle?.key);
+  showBoard(next,board);
+}
+function showBoard(next,board) {
+  level = next;
+  puzzle = board;
+  if (board.key) previous.set(next,board.key);
+  $("level").textContent = level+"단계";
+  $("size").textContent = board.n+"×"+board.n+" · "+board.pairs.length+"쌍";
+  canvas.setAttribute("aria-label",board.n+"×"+board.n+" 컬러 링크 격자");
+  if (!rankRun) showTimeLimit();
+  reset();
+}
+function reset() {
+  active = null;
+  won = false;
+  paths = puzzle.pairs.map(()=>[]);
+  refresh();
+}
+function complete(path, [a,b]) {
+  return path.length>1 && (path[0]===a ? path.at(-1)===b : path.at(-1)===a);
+}
+function rememberClear() {
+  cleared.add(level);
+  try { localStorage.setItem(storageKey,JSON.stringify([...cleared])); } catch {}
+}
+function refresh() {
+  owners = new Int8Array(puzzle.graph.length).fill(-1);
+  puzzle.pairs.forEach((pair,i)=>pair.forEach(cell=>owners[cell]=i));
+  paths.forEach((path,i)=>path.forEach(cell=>owners[cell]=i));
+  const linked = paths.filter((path,i)=>complete(path,puzzle.pairs[i])).length;
+  const occupied = owners.filter(owner=>owner>=0).length;
+  $("connected").textContent = "연결 완료 "+linked+"/"+paths.length;
+  $("filled").textContent = "칸 채우기 "+occupied+"/"+owners.length;
+  const empty = owners.length-occupied;
+  $("message").textContent = linked===paths.length && empty>0
+    ? "빈칸도 모두 채워 보세요! 남은 "+empty+"칸을 지나도록 선을 고쳐 보세요."
+    : "";
+  draw();
+  if (!won && linked===paths.length && occupied===owners.length && solved(paths,puzzle.pairs,puzzle.graph)) {
+    const finishedAt = performance.now();
+    if (rankRun && finishedAt>=rankRun.until) {
+      updateRankTimer();
+      return;
+    }
+    won = true;
+    active = null;
+    if (rankRun) {
+      void finishRanking();
+      return;
+    }
+    rememberClear();
+    $("victory-message").textContent = level+"단계 클리어! 모든 색을 연결하고 모든 칸을 채웠어요.";
+    $("advance").textContent = level===50 ? "단계 선택" : "다음 단계";
+    $("victory").showModal();
+  }
+}
+function draw() {
+  if (!puzzle) return;
+  const width = Math.round(canvas.clientWidth*(window.devicePixelRatio || 1));
+  if (!width) return;
+  if (canvas.width!==width || canvas.height!==width) canvas.width = canvas.height = width;
+  const n = puzzle.n, pitch = width/n;
+  const center = cell => [(cell%n+.5)*pitch,(Math.floor(cell/n)+.5)*pitch];
+  context.clearRect(0,0,width,width);
+  for (let cell = 0; cell < n*n; cell++) {
+    const gap = pitch*.046;
+    const x = cell%n*pitch, y = Math.floor(cell/n)*pitch;
+    context.fillStyle = owners[cell]<0 ? "#eee7f6" : colors[owners[cell]]+"24";
+    context.beginPath();
+    if (typeof context.roundRect === "function") {
+      context.roundRect(x+gap,y+gap,pitch-2*gap,pitch-2*gap,pitch*.15);
+    } else {
+      context.rect(x+gap,y+gap,pitch-2*gap,pitch-2*gap);
+    }
+    context.fill();
+  }
+  context.lineCap = context.lineJoin = "round";
+  paths.forEach((path,i)=>{
+    if (path.length<2) return;
+    context.strokeStyle = colors[i];
+    context.lineWidth = pitch*.23;
+    context.beginPath();
+    context.moveTo(...center(path[0]));
+    path.slice(1).forEach(cell=>context.lineTo(...center(cell)));
+    context.stroke();
+  });
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.font = "bold "+pitch*.35+"px system-ui";
+  puzzle.pairs.forEach((pair,i)=>pair.forEach(cell=>{
+    const [x,y] = center(cell);
+    context.beginPath();
+    context.arc(x,y,pitch*.33,0,Math.PI*2);
+    context.fillStyle = colors[i];
+    context.fill();
+    context.lineWidth = pitch*.045;
+    context.strokeStyle = "#fff";
+    context.stroke();
+    context.fillStyle = "#fff";
+    context.fillText(i+1,x,y);
+  }));
+}
+function boardPoint(event) {
+  const rect = canvas.getBoundingClientRect(), n = puzzle.n;
+  return {x:(event.clientX-rect.left)*n/rect.width,y:(event.clientY-rect.top)*n/rect.height};
+}
+function cellAt({x,y}) {
+  const n = puzzle.n, col = Math.floor(x), row = Math.floor(y);
+  return col>=0 && row>=0 && col<n && row<n ? row*n+col : -1;
+}
+function startDrag(event) {
+  if (rankBusy || active || won || event.button!==0) return;
+  const point = boardPoint(event), cell = cellAt(point);
+  if (cell<0 || owners[cell]<0) return;
+  const color = owners[cell], path = paths[color];
+  if (puzzle.pairs[color].includes(cell)) paths[color] = [cell];
+  else paths[color] = path.slice(0,path.indexOf(cell)+1);
+  active = {id:event.pointerId,color,point};
+  canvas.setPointerCapture(event.pointerId);
+  refresh();
+}
+function extend(cell) {
+  if (!active || cell<0) return false;
+  const {color} = active, path = paths[color], last = path.at(-1);
+  if (!puzzle.graph[last].includes(cell)) return false;
+  const earlier = path.indexOf(cell);
+  if (earlier>=0) {
+    path.length = earlier+1;
+    return true;
+  }
+  if (complete(path,puzzle.pairs[color]) || (owners[cell]>=0 && owners[cell]!==color)) return false;
+  path.push(cell);
+  owners[cell] = color;
+  return true;
+}
+function moveDrag(event) {
+  if (active?.id!==event.pointerId) return;
+  const samples = event.getCoalescedEvents?.() || [];
+  let changed = false;
+  for (const sample of samples.length ? samples : [event]) {
+    const from = active.point, raw = boardPoint(sample), n = puzzle.n;
+    const clamp = value => Math.max(-.01,Math.min(n+.01,value));
+    const to = {x:clamp(raw.x),y:clamp(raw.y)};
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.x-from.x,to.y-from.y)*8));
+    let previousCell = cellAt(from);
+    for (let i = 1; i <= steps; i++) {
+      const point = {x:from.x+(to.x-from.x)*i/steps,y:from.y+(to.y-from.y)*i/steps};
+      const cell = cellAt(point);
+      if (cell===previousCell) continue;
+      if (previousCell>=0 && cell>=0 && !puzzle.graph[previousCell].includes(cell)) {
+        const horizontal = Math.floor(previousCell/n)*n + cell%n;
+        const vertical = Math.floor(cell/n)*n + previousCell%n;
+        // At a grid corner, use an orthogonal step before entering the diagonal cell.
+        changed = extend(horizontal) || extend(vertical) || changed;
+      }
+      changed = extend(cell) || changed;
+      previousCell = cell;
+    }
+    active.point = to;
+  }
+  if (changed) refresh();
+}
+function endDrag(event) {
+  if (active?.id!==event.pointerId) return;
+  if (event.type==="pointerup") moveDrag(event);
+  active = null;
+}
+function showPicker() {
+  const groups = $("groups");
+  const unlocked = lastOpenLevel();
+  groups.replaceChildren();
+  for (const [first,last,n,count] of bands) {
+    const group = document.createElement("fieldset");
+    const legend = document.createElement("legend");
+    legend.textContent = first+"–"+last+"단계 · "+n+"×"+n+" · "+count+"쌍";
+    const buttons = document.createElement("div");
+    buttons.className = "levels";
+    for (let i = first; i<=last; i++) {
+      const button = document.createElement("button");
+      const locked = i>unlocked, done = !locked && cleared.has(i);
+      button.disabled = locked;
+      button.textContent = i+(locked?" 🔒":done?" ✓":"");
+      button.setAttribute("aria-label",i+"단계"+(locked?" 잠김":done?" 클리어":""));
+      if (done) button.className = "done";
+      if (i===level) button.setAttribute("aria-current","true");
+      if (!locked) button.onclick = () => { $("picker").close(); openLevel(i); };
+      buttons.append(button);
+    }
+    group.append(legend,buttons);
+    groups.append(group);
+  }
+  $("picker").showModal();
+}
+async function rankRequest(action, stage, extra = {}) {
+  if (!rankApi.key) throw new Error("아직 Supabase 연결 설정이 완료되지 않았어요.");
+  const response = await fetch(rankApi.url+"/rest/v1/rpc/color_link_public_rank_v2", {
+    method:"POST", headers:{apikey:rankApi.key,"Content-Type":"application/json"},
+    body:JSON.stringify({action,stage_number:stage,...extra})
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error(rankErrors[result.message] || "랭킹 서버에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요.");
+    error.code = result.message;
+    throw error;
+  }
+  return result;
+}
+function lastRankVariant(stage) {
+  try {
+    const variant = Number(localStorage.getItem("color-link-rank-variant-"+stage));
+    return Number.isInteger(variant) && variant>0 ? variant : null;
+  } catch { return null; }
+}
+async function showRank(message = "") {
+  $("rank-feedback").textContent = message || "순위를 불러오는 중이에요.";
+  $("rank-list").replaceChildren();
+  $("rank-dialog").showModal();
+  try {
+    const result = await rankRequest("list",1);
+    for (const record of result) {
+      const item = document.createElement("li");
+      item.textContent = record.nickname+" · "+record.completed+"단계 완료 · "+rankTime(record.elapsed);
+      $("rank-list").append(item);
+    }
+    $("rank-feedback").textContent = message || (result.length ? "완료 단계가 높은 순 · 같으면 합산 시간이 빠른 순" : "아직 저장된 기록이 없어요.");
+  } catch (error) {
+    $("rank-feedback").textContent = error.message;
+  }
+}
+function rankControls(ranked) {
+  for (const id of ["choose","fresh","ranking","timed"]) $(id).disabled = ranked;
+  $("ranking").hidden = ranked;
+  $("practice").hidden = !ranked;
+}
+function endRanking() {
+  if (rankRun) clearInterval(rankRun.interval);
+  rankRun = null;
+  rankControls(false);
+  showTimeLimit();
+}
+function updateRankTimer() {
+  if (!rankRun || won) return;
+  const left = Math.max(0,Math.ceil((rankRun.until-performance.now())/1000));
+  $("rank-timer").textContent = "남은 시간 "+clockText(left);
+  if (!left) showTimeout();
+}
+function showTimeout() {
+  won = true;
+  active = null;
+  clearInterval(rankRun.interval);
+  $("rank-timer").textContent = "남은 시간 0:00";
+  showOutcome(false);
+}
+function showOutcome(allClear) {
+  $("timeout-title").textContent = allClear ? "50단계 클리어!" : "시간 초과";
+  $("timeout-message").textContent = (allClear ? "50단계를 모두 완료했어요." : level+"단계에서 시간이 끝났어요. "+(level-1)+"단계까지 완료했어요.")+" 별명을 입력해 전체 랭킹에 기록하세요.";
+  $("nickname").value = "";
+  $("save-feedback").textContent = "";
+  $("rank-save").hidden = false;
+  $("rank-timeout").showModal();
+  $("nickname").focus();
+}
+const stageSeconds = stage => 60 + (settings(stage).n-4)*20;
+const clockText = seconds => Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+function showTimeLimit() {
+  $("rank-timer").textContent = "남은 시간 "+clockText(stageSeconds(level));
+}
+async function startPublicGame() {
+  if (rankBusy) return;
+  rankBusy = true;
+  rankControls(true);
+  $("practice").disabled = $("retry").disabled = true;
+  $("message").textContent = "랭킹 게임을 여는 중이에요.";
+  try {
+    const result = await rankRequest("start",1,{previous_variant:lastRankVariant(1)});
+    showRankBoard(1,result);
+  } catch (error) {
+    $("message").textContent = "랭킹 게임에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시작해 주세요.";
+  } finally {
+    rankBusy = false;
+    rankControls(Boolean(rankRun));
+    $("practice").disabled = $("retry").disabled = false;
+  }
+}
+function showRankBoard(stage,result) {
+  try { localStorage.setItem("color-link-rank-variant-"+stage,String(result.variant)); } catch {}
+  const seconds = Math.min(stageSeconds(stage),result.seconds);
+  rankRun = {id:result.id,until:performance.now()+seconds*1000};
+  showBoard(stage,{n:result.width,graph:neighbors(result.width),pairs:result.pairs});
+  rankControls(true);
+  rankRun.interval = setInterval(updateRankTimer,150);
+  updateRankTimer();
+}
+async function savePublicRecord(event) {
+  event.preventDefault();
+  $("save-rank").disabled = $("timeout-practice").disabled = true;
+  try {
+    const record = await rankRequest("claim",level,{attempt_id:rankRun.id,player_name:$("nickname").value.trim()});
+    $("rank-timeout").close();
+    openLevel(level);
+    void showRank(record.completed+"단계 완료 기록을 저장했어요.");
+  } catch (error) {
+    $("save-feedback").textContent = error.message;
+  } finally {
+    $("save-rank").disabled = $("timeout-practice").disabled = false;
+  }
+}
+async function nextRankStage() {
+  const run = rankRun, next = level+1;
+  $("advance").disabled = $("again").disabled = true;
+  try {
+    const result = await rankRequest("next",next,{attempt_id:run.id,previous_variant:lastRankVariant(next)});
+    $("victory").close();
+    showRankBoard(next,result);
+  } catch (error) {
+    $("victory-message").textContent = error.message;
+  } finally {
+    $("advance").disabled = $("again").disabled = false;
+  }
+}
+const rankTime = ms => (ms/1000).toFixed(3)+"초";
+async function finishRanking() {
+  const run = rankRun;
+  clearInterval(run.interval);
+  $("rank-timer").textContent = "기록을 확인하는 중";
+  $("practice").disabled = $("retry").disabled = true;
+  try {
+    const record = await rankRequest("finish",level,{attempt_id:run.id,routes:paths});
+    rememberClear();
+    $("victory-title").textContent = "성공!";
+    $("victory-message").textContent = level+"단계 클리어! "+rankTime(record.elapsed);
+    $("advance").textContent = level===50 ? "랭킹에 기록하기" : "다음 단계";
+    $("again").textContent = "연습으로 돌아가기";
+    $("rank-timer").textContent = rankTime(record.elapsed);
+    $("victory").showModal();
+  } catch (error) {
+    if (error.code==="time_over") {
+      showTimeout();
+      return;
+    }
+    $("message").textContent = "랭킹에 기록되지 않았어요. "+error.message;
+  } finally {
+    $("practice").disabled = $("retry").disabled = false;
+  }
+}
+canvas.addEventListener("pointerdown",startDrag);
+canvas.addEventListener("pointermove",moveDrag);
+for (const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type,endDrag);
+$("choose").onclick = showPicker;
+$("retry").onclick = () => {
+  if (rankRun && won) {
+    openLevel(level);
+    showRank();
+  } else reset();
+};
+$("fresh").onclick = () => openLevel(level);
+$("ranking").onclick = () => showRank();
+$("timed").onclick = startPublicGame;
+$("rank-save").onsubmit = savePublicRecord;
+$("practice").onclick = () => openLevel(level);
+$("rank-timeout").addEventListener("cancel",event=>event.preventDefault());
+$("timeout-practice").onclick = () => { $("rank-timeout").close(); openLevel(level); };
+$("again").onclick = () => {
+  $("victory").close();
+  openLevel(level);
+  $("again").textContent = "같은 단계 새 퍼즐";
+};
+$("victory").addEventListener("cancel",event=>event.preventDefault());
+$("advance").onclick = () => {
+  if (rankRun && level<50) {
+    void nextRankStage();
+    return;
+  }
+  $("victory").close();
+  $("again").textContent = "같은 단계 새 퍼즐";
+  if (rankRun) {
+    showOutcome(true);
+  } else if (level===50) showPicker();
+  else openLevel(level+1);
+};
+try {
+  openLevel(1);
+  if (typeof ResizeObserver === "function") new ResizeObserver(draw).observe(canvas);
+  else window.addEventListener("resize",draw);
+} catch (error) {
+  $("message").textContent = "퍼즐을 시작할 수 없어요. 파일을 Chrome 또는 Edge에서 다시 열어 주세요.";
+  console.error(error);
+}
+})();
+</script>
+</body>
+</html>
